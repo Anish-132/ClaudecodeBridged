@@ -13,7 +13,7 @@ PowerShell launcher + a local LiteLLM bridge that lets Claude Code run on severa
    `python -m venv litellm-env; .\litellm-env\Scripts\pip install "litellm[proxy]"`.
    Edit the paths in the scripts if you do not use `P:\ClaudeCode-Setup`.
 2. Set the API keys listed in `.env.example` as User environment variables. Never commit them.
-3. Generate the LiteLLM config with `utilities\Generate-LiteLLMConfig.ps1`.
+3. Generate the LiteLLM config with `utilities\Generate-LiteLLMConfig.ps1` (it writes `core\litellm-config.yaml`, overwriting any existing file).
 4. Start the bridge: `core\cc-bridge.ps1` (check: `-Verify`, stop: `-Stop`).
 5. Launch Claude Code through the launcher: `core\claude-auto.ps1` (health check: `-Health -Quick`).
    Optional shortcut for your PowerShell profile: `function cc { & 'P:\ClaudeCode-Setup\core\claude-auto.ps1' @args }`.

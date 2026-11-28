@@ -184,6 +184,6 @@ for ($i = 0; $i -lt $openrouterKeyVars.Count; $i++) {
 while ($yaml.Count -gt 0 -and $yaml[-1] -eq "") { $yaml = $yaml[0..($yaml.Count-2)] }
 
 $yamlContent = ($yaml -join "`n") + "`n"
-Set-Content -Path $OutputPath -Value $yamlContent -Encoding UTF8
+[System.IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath), $yamlContent, (New-Object System.Text.UTF8Encoding($false)))
 $modelCount = ($yaml | Select-String "model_name:").Count
 Write-Host "[OK] Generated $OutputPath : $modelCount model entries from $(($openrouterKeyVars.Count * $openrouterModels.Count) + $nvidiaModels.Count + $groqModels.Count + $unoModels.Count + $geminiModels.Count + $localModels.Count) expected" -ForegroundColor Green
