@@ -1,0 +1,2 @@
+# One folder per line. Uno combos are removed when you launch from inside these.
+P:\ClaudeCode-Setup
