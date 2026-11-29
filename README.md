@@ -30,6 +30,14 @@ PowerShell launcher + a local LiteLLM bridge that lets Claude Code run on severa
   It binds to `127.0.0.1` by default. To serve another machine, set `CC_BRIDGE_HOST` (for example `0.0.0.0`)
   **and** add a firewall rule limited to that machine's address.
 
+## Known limitations
+
+- Unofficial community project, not made or endorsed by Anthropic. It may break when Claude Code updates.
+- Free models are weaker than Claude and are rate-limited. The first reply after a pause can take about 15 seconds.
+- Groq's free tier allows only 8,000 tokens per minute, which is too small for Claude Code requests: Groq combos return blank replies on that tier. Use the Nvidia or OpenRouter combos, or a paid Groq tier.
+- `cc-doctor` and `-Health` send tiny test requests, so a combo can show as alive and still fail in a real session.
+- Requires Windows 10 (1809 or newer) or Windows 11, and Windows PowerShell 5.1.
+
 ## License
 
 MIT, see `LICENSE`.
