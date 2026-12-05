@@ -1,0 +1,14 @@
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/*.ps1
+!/*.cmd
+!/*.py
+!/models.json
+!/dist/
+/dist/*
+!/dist/requirements.lock
+/cc-errprobe*.ps1
+/fakeprov.py
+*.bak*
