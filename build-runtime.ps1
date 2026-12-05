@@ -4,7 +4,7 @@
 #   .\build-runtime.ps1
 param(
   [string]$PythonVersion = '3.12.10',
-  [string]$FromVenvPython = 'P:\ClaudeCode-Setup\litellm-env\Scripts\python.exe',
+  [string]$FromVenvPython = '',
   [string]$Dist = "$PSScriptRoot\dist"
 )
 $ErrorActionPreference = 'Stop'
@@ -19,14 +19,14 @@ function Step([string]$m) { Write-Host "== $m" -ForegroundColor Cyan }
 function Native-Ok([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed (exit code $LASTEXITCODE)" } }
 
 Step 'Freeze the proven package list'
-if (-not (Test-Path $FromVenvPython)) { throw "Not found: $FromVenvPython (pass -FromVenvPython)" }
-$lines = & $FromVenvPython -m pip freeze 2>$null
-Native-Ok 'pip freeze'
+$lock = Join-Path $Dist 'requirements.lock'; $useLock = (-not $FromVenvPython) -and (Test-Path $lock); if (-not $useLock -and (-not $FromVenvPython -or -not (Test-Path $FromVenvPython))) { throw 'No dist\requirements.lock and no venv given. Pass -FromVenvPython with the path to a python.exe to freeze.' }
+if ($useLock) { $lines = @(Get-Content $lock) } else { $lines = & $FromVenvPython -m pip freeze 2>$null }
+if (-not $useLock) { Native-Ok 'pip freeze' }
 $skip = @($lines | Where-Object { $_ -match ' @ ' -or $_ -match '^-e ' })
 if ($skip.Count) { Write-Warning ("Skipping non-index packages: " + ($skip -join ', ')) }
 $keep = @($lines | Where-Object { $_ -and $_ -notmatch ' @ ' -and $_ -notmatch '^-e ' })
 $lock = Join-Path $Dist 'requirements.lock'
-[IO.File]::WriteAllLines($lock, [string[]]$keep, $enc)
+if (-not $useLock) { [IO.File]::WriteAllLines($lock, [string[]]$keep, $enc) }
 "  $($keep.Count) packages pinned in $lock"
 
 Step "Download Python $PythonVersion embeddable (64-bit)"
