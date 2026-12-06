@@ -72,6 +72,7 @@ Read this file before piping anything to iex, including this one.
 
     Write-Host 'Starting the installer...' -ForegroundColor Cyan
     Start-Process -FilePath (Join-Path $dest 'Install.cmd') -WorkingDirectory $dest -Wait
+    Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host 'Done.' -ForegroundColor Green
   } catch {
     Write-Host "ClaudeBridged bootstrap failed: $($_.Exception.Message)" -ForegroundColor Red
