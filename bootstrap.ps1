@@ -1,4 +1,4 @@
-﻿<#
+<#
 ClaudeBridged - one-command installer.
 
 Usage:
