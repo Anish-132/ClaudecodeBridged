@@ -4,11 +4,17 @@ ClaudeBridged - one-command installer.
 Usage:
   irm https://raw.githubusercontent.com/Anish-132/ClaudecodeBridged/main/bootstrap.ps1 | iex
 
+Skip the question by choosing first:
+  $env:CCB_MODE = 'install'      # permanent, for your Windows user
+  $env:CCB_MODE = 'temporary'    # nothing installed, one folder on your Desktop
+
 What this does, in order:
-  1. Finds the newest ClaudeBridged release on GitHub (pre-releases included)
-  2. Downloads the zip to %TEMP% and checks its SHA256 against GitHub's record
-  3. Unpacks it to %LOCALAPPDATA%\ClaudeBridged-release\<version>
-  4. Runs Install.cmd (per-user, no admin) and waits for it to finish
+  1. Asks Install or Temporary (unless CCB_MODE is set)
+  2. Finds the newest ClaudeBridged release on GitHub (pre-releases included)
+  3. Downloads the zip to %TEMP% and checks its SHA256 against GitHub's record
+  4. Install: unpacks, runs Install.cmd (per-user, no admin), removes the unpacked copy
+     Temporary: unpacks to Desktop\ClaudeBridged-Temporary and runs Run-Temporary.cmd
+     (delete that folder to remove everything, including its keys)
 
 The hash check catches a damaged download. It does not protect against a
 compromised repo, because the hash comes from the same release as the zip.
@@ -31,6 +37,16 @@ Read this file before piping anything to iex, including this one.
   Write-Host $banner -ForegroundColor Cyan
   Write-Host '  ClaudeBridged - Claude Code on free models' -ForegroundColor DarkCyan
   Write-Host "  github.com/Anish-132/ClaudecodeBridged`n" -ForegroundColor DarkGray
+
+  $mode = ("$env:CCB_MODE").Trim().ToLower()
+  if ($mode -notin 'install','temporary') {
+    Write-Host 'How do you want to use it?' -ForegroundColor Cyan
+    Write-Host '  [1] Install    permanent, for your Windows user (adds the cc command, no admin needed)'
+    Write-Host '  [2] Temporary  nothing installed; runs from one Desktop folder, delete it to remove everything'
+    do { $ans = (Read-Host 'Choose 1 or 2 (Enter = 1)').Trim() } until ($ans -in '','1','2')
+    $mode = if ($ans -eq '2') { 'temporary' } else { 'install' }
+  }
+  Write-Host "Mode: $mode`n" -ForegroundColor DarkGray
 
   $repo = 'Anish-132/ClaudecodeBridged'
   $hdr = @{ 'User-Agent' = 'ClaudeBridged-bootstrap' }
@@ -62,18 +78,32 @@ Read this file before piping anything to iex, including this one.
     if ($got -ne $want.ToUpper()) { Remove-Item $dl -Recurse -Force; throw "SHA256 mismatch (expected $want, got $got). Download deleted." }
     Write-Host 'SHA256 matches.' -ForegroundColor Green
 
-    if ($env:CCB_BOOTSTRAP_DRYRUN) { Write-Host "Dry run: stopping before install. Zip kept at $zip" -ForegroundColor Yellow; return }
+    if ($env:CCB_BOOTSTRAP_DRYRUN) { Write-Host "Dry run ($mode): stopping before install. Zip kept at $zip" -ForegroundColor Yellow; return }
 
-    $dest = Join-Path $env:LOCALAPPDATA ('ClaudeBridged-release\' + $rel.tag_name)
-    if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
-    Write-Host "Unpacking to $dest ..." -ForegroundColor Cyan
-    Expand-Archive $zip $dest
-    Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue
-
-    Write-Host 'Starting the installer...' -ForegroundColor Cyan
-    Start-Process -FilePath (Join-Path $dest 'Install.cmd') -WorkingDirectory $dest -Wait
-    Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host 'Done.' -ForegroundColor Green
+    if ($mode -eq 'install') {
+      $dest = Join-Path $env:LOCALAPPDATA ('ClaudeBridged-release\' + $rel.tag_name)
+      if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+      Write-Host "Unpacking to $dest ..." -ForegroundColor Cyan
+      Expand-Archive $zip $dest
+      Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue
+      Write-Host 'Starting the installer...' -ForegroundColor Cyan
+      Start-Process -FilePath (Join-Path $dest 'Install.cmd') -WorkingDirectory $dest -Wait
+      Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
+      Write-Host 'Done.' -ForegroundColor Green
+    } else {
+      $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) 'ClaudeBridged-Temporary'
+      $stage = Join-Path $dl 'unpacked'
+      if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+      Write-Host "Unpacking to $dest ..." -ForegroundColor Cyan
+      Expand-Archive $zip $stage
+      New-Item -ItemType Directory -Path $dest -Force | Out-Null
+      Copy-Item (Join-Path $stage '*') $dest -Recurse -Force
+      Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue
+      Write-Host 'Starting temporary mode...' -ForegroundColor Cyan
+      Start-Process -FilePath (Join-Path $dest 'Run-Temporary.cmd') -WorkingDirectory $dest -Wait
+      Write-Host "Done. Everything lives in $dest" -ForegroundColor Green
+      Write-Host 'Run Run-Temporary.cmd there again to reuse it. Delete the folder to remove everything, including its keys.' -ForegroundColor DarkGray
+    }
   } catch {
     Write-Host "ClaudeBridged bootstrap failed: $($_.Exception.Message)" -ForegroundColor Red
   }

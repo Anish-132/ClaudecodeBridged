@@ -12,7 +12,14 @@ In Windows PowerShell:
 irm https://raw.githubusercontent.com/Anish-132/ClaudecodeBridged/main/bootstrap.ps1 | iex
 ```
 
-This finds the newest release, downloads the zip (about 190 MB, so the first download can take a while on a slow connection; it retries and resumes), checks its SHA256 against the one GitHub recorded for the release, and runs the installer. It installs for your Windows user and needs no admin rights.
+It asks whether you want **Install** (permanent, for your Windows user, no admin rights) or **Temporary** (nothing installed; everything runs from a `ClaudeBridged-Temporary` folder on your Desktop, and deleting that folder removes it all, including its keys). To skip the question, choose first:
+
+```powershell
+$env:CCB_MODE = 'temporary'   # or 'install'
+irm https://raw.githubusercontent.com/Anish-132/ClaudecodeBridged/main/bootstrap.ps1 | iex
+```
+
+The script finds the newest release, downloads the zip (about 190 MB, so the first download can take a while on a slow connection; it retries and resumes), checks its SHA256 against the one GitHub recorded for the release, and starts the mode you chose.
 
 The hash check catches a damaged download. It does not protect against a compromised repository, because the hash comes from the same release as the zip. Read [bootstrap.ps1](bootstrap.ps1) before piping any script to `iex`, this one included.
 
