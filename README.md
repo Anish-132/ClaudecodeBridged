@@ -4,6 +4,19 @@ Run Claude Code on free models from NVIDIA NIM and OpenRouter, on Windows.
 
 > **Unofficial community project.** Not made by or endorsed by Anthropic, and Anthropic does not support running Claude Code on other models. It may break when Claude Code updates. Free models are weaker than Claude and have rate limits.
 
+## One-command install
+
+In Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Anish-132/ClaudecodeBridged/main/bootstrap.ps1 | iex
+```
+
+This finds the newest release, downloads the zip (about 190 MB, so the first download can take a while on a slow connection; it retries and resumes), checks its SHA256 against the one GitHub recorded for the release, and runs the installer. It installs for your Windows user and needs no admin rights.
+
+The hash check catches a damaged download. It does not protect against a compromised repository, because the hash comes from the same release as the zip. Read [bootstrap.ps1](bootstrap.ps1) before piping any script to `iex`, this one included.
+
+Prefer to do it by hand? Use the release zip as below.
 ## Two ways to use it
 
 Download the release zip and unzip it somewhere permanent (not `%TEMP%`, Windows clears it).
